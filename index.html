@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ThreadCraft — Custom Apparel Store</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* HERO */
+.hero { min-height: calc(100vh - 66px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; position: relative; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(245,230,66,.06) 0%, transparent 70%); pointer-events: none; }
+.hero-dots { position: absolute; inset: 0; background-image: radial-gradient(circle, #2a2a30 1px, transparent 1px); background-size: 30px 30px; opacity: .4; pointer-events: none; }
+.hero-content { padding: 4rem 2.5rem 4rem 2.5rem; position: relative; z-index: 2; }
+.hero-eyebrow { font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px; }
+.hero-eyebrow::before { content:''; display:inline-block; width:24px; height:1px; background:var(--accent); }
+.hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3.5rem, 7vw, 6rem); letter-spacing: 2px; line-height: .95; margin-bottom: 1.5rem; }
+.hero h1 .line2 { color: var(--accent); display: block; }
+.hero h1 .line3 { color: var(--accent2); display: block; }
+.hero-sub { font-size: 1rem; color: var(--text2); line-height: 1.7; max-width: 400px; margin-bottom: 2.5rem; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 2.5rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--accent); line-height: 1; }
+.stat-lbl { font-size: 0.76rem; color: var(--text2); margin-top: 2px; }
+.hero-visual { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; z-index: 2; padding: 4rem 2.5rem; }
+.hero-shirt-showcase { position: relative; width: 340px; height: 420px; }
+.hs-shirt { width: 300px; height: 340px; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); filter: drop-shadow(0 30px 60px rgba(0,0,0,.7)); animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translate(-50%,-50%) translateY(0)} 50%{transform:translate(-50%,-50%) translateY(-14px)} }
+.hs-tag { position: absolute; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 14px; font-size: 0.78rem; white-space: nowrap; }
+.hs-tag-1 { top: 20px; right: 0; color: var(--accent); font-weight: 600; }
+.hs-tag-2 { bottom: 60px; left: -10px; color: var(--text2); }
+.hs-badge { position: absolute; bottom: 20px; right: 0; background: var(--accent); color: #111; border-radius: 999px; padding: 6px 16px; font-size: 0.8rem; font-weight: 700; }
+.glow-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 280px; height: 280px; background: radial-gradient(circle, rgba(245,230,66,.08) 0%, transparent 70%); border-radius: 50%; pointer-events: none; }
+
+/* MARQUEE */
+.marquee-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); overflow: hidden; padding: 1rem 0; }
+.marquee-track { display: flex; gap: 3rem; white-space: nowrap; animation: marquee 22s linear infinite; }
+.marquee-item { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 3px; color: var(--text3); display: flex; align-items: center; gap: 1.5rem; }
+.marquee-item .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* CATEGORIES */
+.cat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: all .25s; text-decoration: none; color: inherit; position: relative; aspect-ratio: 4/3; display: flex; align-items: flex-end; }
+.cat-card:hover { transform: translateY(-4px); border-color: var(--border2); }
+.cat-card-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 6rem; opacity: .25; }
+.cat-card-info { position: relative; padding: 1.2rem; width: 100%; background: linear-gradient(to top, rgba(10,10,11,.9) 0%, transparent 100%); }
+.cat-card-info h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1px; }
+.cat-card-info p { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+.cat-card:hover .cat-card-info h3 { color: var(--accent); }
+
+/* FEATURED SECTION */
+.section { padding: 5rem 0; }
+.section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.5rem; }
+.section-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; }
+
+/* BANNER */
+.promo-banner { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.pb-left { padding: 3.5rem; position: relative; z-index: 2; }
+.pb-left h2 { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; letter-spacing: 2px; line-height: .95; margin: .8rem 0 1.2rem; }
+.pb-left h2 em { color: var(--accent); font-style: normal; }
+.pb-right { background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 8rem; position: relative; overflow: hidden; min-height: 280px; }
+.pb-right::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 60% 50%, rgba(245,230,66,.08), transparent 60%); }
+
+/* TESTIMONIALS */
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; }
+.testi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+.testi-stars { color: var(--accent); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: .8rem; }
+.testi-text { font-size: 0.9rem; color: var(--text2); line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.testi-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.testi-name { font-size: 0.85rem; font-weight: 600; }
+.testi-handle { font-size: 0.75rem; color: var(--text3); }
+
+/* NEWSLETTER */
+.newsletter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 3.5rem; text-align: center; position: relative; overflow: hidden; }
+.newsletter::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 80% at 50% 100%, rgba(245,230,66,.05), transparent 70%); }
+.newsletter h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; margin-bottom: .8rem; position: relative; }
+.newsletter p { color: var(--text2); font-size: 0.94rem; margin-bottom: 2rem; position: relative; }
+.nl-form { display: flex; gap: 10px; max-width: 420px; margin: 0 auto; position: relative; }
+.nl-form input { flex: 1; padding: 13px 18px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 999px; color: var(--text); font-size: 0.9rem; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .2s; }
+.nl-form input:focus { border-color: var(--accent); }
+.nl-form input::placeholder { color: var(--text3); }
+.nl-form button { padding: 13px 24px; background: var(--accent); border: none; border-radius: 999px; color: #111; font-weight: 700; font-size: 0.88rem; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; white-space: nowrap; }
+.nl-form button:hover { background: #fff176; }
+
+@media(max-width:860px){
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-visual { display: none; }
+  .hero-content { padding: 3rem 1.2rem; }
+  .cat-grid { grid-template-columns: repeat(2,1fr); }
+  .testi-grid { grid-template-columns: 1fr; }
+  .promo-banner { grid-template-columns: 1fr; }
+  .pb-right { min-height: 160px; }
+  .hero-stats { gap: 1.5rem; }
+  .section-header { flex-direction: column; align-items: flex-start; gap: .8rem; }
+  .nl-form { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="search.html">Search</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon" title="Search">🔍</a>
+    <a href="wishlist.html" class="nav-icon" title="Wishlist">🤍</a>
+    <a href="cart.html" class="nav-icon cart-badge" title="Cart"><span>🛒</span><span class="badge-dot"></span></a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">New Season 2025</div>
+    <h1>
+      WEAR<br>
+      <span class="line2">YOUR</span>
+      <span class="line3">STORY</span>
+    </h1>
+    <p class="hero-sub">Design custom apparel that's uniquely yours. Choose your style, add your text, pick your stickers — wear it with pride.</p>
+    <div class="hero-actions">
+      <a href="designer.html" class="btn btn-primary">🎨 Start Designing</a>
+      <a href="shop.html" class="btn btn-outline">Browse Collection</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">12K+</div><div class="stat-lbl">Happy Customers</div></div>
+      <div><div class="stat-num">300+</div><div class="stat-lbl">Designs Available</div></div>
+      <div><div class="stat-num">4.9★</div><div class="stat-lbl">Average Rating</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-shirt-showcase">
+      <div class="glow-circle"></div>
+      <svg class="hs-shirt" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+        <path d="M65,52 L18,85 L4,148 L52,154 L52,318 L248,318 L248,154 L296,148 L282,85 L235,52 Q212,30 190,27 Q174,57 150,60 Q126,57 110,27 Q88,30 65,52 Z" fill="#e63946"/>
+        <path d="M110,27 Q126,57 150,60 Q174,57 190,27 Q178,20 168,19 Q158,38 150,40 Q142,38 132,19 Q122,20 110,27 Z" fill="rgba(0,0,0,0.18)"/>
+        <path d="M18,85 L4,148 L52,154 L52,108 Z" fill="rgba(0,0,0,0.1)"/>
+        <path d="M282,85 L296,148 L248,154 L248,108 Z" fill="rgba(0,0,0,0.1)"/>
+        <text x="150" y="195" font-family="'Bebas Neue', sans-serif" font-size="26" fill="white" text-anchor="middle" letter-spacing="4" opacity="0.9">THREADCRAFT</text>
+        <text x="150" y="225" font-family="sans-serif" font-size="13" fill="rgba(255,255,255,0.6)" text-anchor="middle">★ ORIGINAL ★</text>
+      </svg>
+      <div class="hs-tag hs-tag-1">🔥 Trending Now</div>
+      <div class="hs-tag hs-tag-2">🎨 Fully Customizable</div>
+      <div class="hs-badge">From $19.99</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <span class="marquee-item">FREE SHIPPING OVER $50 <span class="dot"></span></span>
+    <span class="marquee-item">CUSTOM EMBROIDERY AVAILABLE <span class="dot"></span></span>
+    <span class="marquee-item">300+ DESIGNS IN STOCK <span class="dot"></span></span>
+    <span class="marquee-item">PREMIUM QUALITY FABRICS <span class="dot"></span></span>
+    <span class="marquee-item">7-DAY EASY RETURNS <span class="dot"></span></span>
+    <span class="marquee-item">FREE SHIPPING OVER $50 <span class="dot"></span></span>
+    <span class="marquee-item">CUSTOM EMBROIDERY AVAILABLE <span class="dot"></span></span>
+    <span class="marquee-item">300+ DESIGNS IN STOCK <span class="dot"></span></span>
+    <span class="marquee-item">PREMIUM QUALITY FABRICS <span class="dot"></span></span>
+    <span class="marquee-item">7-DAY EASY RETURNS <span class="dot"></span></span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="eyebrow">Browse by Type</div>
+        <h2>Shop Categories</h2>
+      </div>
+      <a href="shop.html" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="cat-grid">
+      <a href="shop.html?cat=tshirts" class="cat-card">
+        <div class="cat-card-bg">👕</div>
+        <div class="cat-card-info">
+          <h3>T-Shirts</h3>
+          <p>148 styles</p>
+        </div>
+      </a>
+      <a href="shop.html?cat=hoodies" class="cat-card">
+        <div class="cat-card-bg">🧥</div>
+        <div class="cat-card-info">
+          <h3>Hoodies</h3>
+          <p>64 styles</p>
+        </div>
+      </a>
+      <a href="shop.html?cat=caps" class="cat-card">
+        <div class="cat-card-bg">🧢</div>
+        <div class="cat-card-info">
+          <h3>Caps & Hats</h3>
+          <p>39 styles</p>
+        </div>
+      </a>
+      <a href="shop.html?cat=polos" class="cat-card">
+        <div class="cat-card-bg">👔</div>
+        <div class="cat-card-info">
+          <h3>Polos</h3>
+          <p>52 styles</p>
+        </div>
+      </a>
+      <a href="shop.html?cat=tanks" class="cat-card">
+        <div class="cat-card-bg">🎽</div>
+        <div class="cat-card-info">
+          <h3>Tank Tops</h3>
+          <p>33 styles</p>
+        </div>
+      </a>
+      <a href="designer.html" class="cat-card" style="border-color: var(--accent); background: rgba(245,230,66,.04);">
+        <div class="cat-card-bg">🎨</div>
+        <div class="cat-card-info">
+          <h3 style="color:var(--accent)">Custom Design</h3>
+          <p>Build your own</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="eyebrow">Hand Picked</div>
+        <h2>Featured Products</h2>
+      </div>
+      <a href="shop.html" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    <div class="grid-4" id="featured-grid"></div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<section style="padding: 0 0 5rem">
+  <div class="container">
+    <div class="promo-banner">
+      <div class="pb-left">
+        <div class="eyebrow">Limited Time Offer</div>
+        <h2>GET <em>30% OFF</em><br>YOUR FIRST<br>CUSTOM ORDER</h2>
+        <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.8rem">Use code <strong style="color:var(--accent);font-family:'Space Mono',monospace">THREAD30</strong> at checkout</p>
+        <a href="designer.html" class="btn btn-primary">Design Now</a>
+      </div>
+      <div class="pb-right">🎨</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="eyebrow">What Customers Say</div>
+        <h2>Reviews</h2>
+      </div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The quality is insane. My custom hoodie arrived in 4 days and the print looks even better than the preview. Will definitely order again!"</p>
+        <div class="testi-author"><div class="testi-avatar">😊</div><div><div class="testi-name">Alex M.</div><div class="testi-handle">@alexdesigns</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Ordered matching shirts for my whole team. The designer tool was so easy to use, and the bulk discount was a huge plus. 10/10 experience."</p>
+        <div class="testi-author"><div class="testi-avatar">🎉</div><div><div class="testi-name">Sarah K.</div><div class="testi-handle">@sarahk_creates</div></div></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★☆</div>
+        <p class="testi-text">"Super happy with my purchase. The fabric is thick and comfortable. Only wish they had more color options but what they have is solid!"</p>
+        <div class="testi-author"><div class="testi-avatar">🤙</div><div><div class="testi-name">Jordan T.</div><div class="testi-handle">@jordant_life</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section style="padding: 0 0 5rem">
+  <div class="container">
+    <div class="newsletter">
+      <div class="eyebrow">Stay Updated</div>
+      <h2>JOIN THE CREW</h2>
+      <p>Get early access to drops, exclusive discounts, and design inspiration.</p>
+      <div class="nl-form">
+        <input type="email" placeholder="your@email.com" id="nl-email"/>
+        <button onclick="subscribeNL()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand footer-col">
+        <a href="index.html" class="logo">Thread<span>Craft</span></a>
+        <p>Premium custom apparel for individuals, teams, and brands. Design your story, wear it proudly.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">All Products</a></li>
+          <li><a href="shop.html?cat=tshirts">T-Shirts</a></li>
+          <li><a href="shop.html?cat=hoodies">Hoodies</a></li>
+          <li><a href="designer.html">Custom Design</a></li>
+          <li><a href="shop.html?sale=1">Sale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="login.html">Sign In</a></li>
+          <li><a href="register.html">Register</a></li>
+          <li><a href="cart.html">My Cart</a></li>
+          <li><a href="wishlist.html">Wishlist</a></li>
+          <li><a href="orders.html">My Orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <ul>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping Info</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Size Guide</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ThreadCraft. All rights reserved.</p>
+      <div class="social-links">
+        <a href="#">🐦</a><a href="#">📸</a><a href="#">🎵</a><a href="#">▶️</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS = [
+  { id:1, name:'Classic Crew Tee', sub:'100% Organic Cotton', price:'$19.99', emoji:'👕', badge:'new', color:'#e63946' },
+  { id:2, name:'Oversized Hoodie', sub:'Fleece Lined — 320gsm', price:'$39.99', oldPrice:'$54.99', emoji:'🧥', badge:'sale', color:'#1d3557' },
+  { id:3, name:'Graphic Street Tee', sub:'Limited Print Series', price:'$24.99', emoji:'🎨', badge:'hot', color:'#2d6a4f' },
+  { id:4, name:'Premium Polo', sub:'Pique Cotton Blend', price:'$34.99', emoji:'👔', badge:'', color:'#457b9d' },
+];
+
+function renderProducts(products, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = products.map(p => `
+    <a class="product-card" href="product.html?id=${p.id}">
+      <div class="pc-img" style="background:${p.color}22">${p.emoji}
+        ${p.badge ? `<div class="pc-badge ${p.badge}">${p.badge}</div>` : ''}
+      </div>
+      <div class="pc-info">
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-sub">${p.sub}</div>
+        <div class="pc-footer">
+          <div class="pc-price">${p.oldPrice ? `<span class="pc-old">${p.oldPrice}</span>` : ''}${p.price}</div>
+          <button class="pc-btn" onclick="addToCart(event,'${p.name}')">+</button>
+        </div>
+      </div>
+    </a>`).join('');
+}
+
+function addToCart(e, name) {
+  e.preventDefault(); e.stopPropagation();
+  showToast('🛒 ' + name + ' added to cart!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function subscribeNL() {
+  const v = document.getElementById('nl-email').value;
+  if (!v || !v.includes('@')) { showToast('⚠️ Please enter a valid email.'); return; }
+  showToast('🎉 Welcome to the crew!');
+  document.getElementById('nl-email').value = '';
+}
+
+renderProducts(PRODUCTS, 'featured-grid');
+</script>
+</body>
+</html>

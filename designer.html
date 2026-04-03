@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Design Studio — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.studio-layout { display: grid; grid-template-columns: 1fr 380px; gap: 0; min-height: calc(100vh - 66px); }
+.studio-preview { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem; position: relative; overflow: hidden; }
+.studio-preview::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle,#2a2a30 1px,transparent 1px); background-size:28px 28px; opacity:.4; pointer-events:none; }
+.preview-label { font-family:'Space Mono',monospace; font-size:.66rem; color:var(--text3); letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.5rem; position:relative; z-index:2; }
+.shirt-wrap { position:relative; width:320px; height:360px; filter:drop-shadow(0 24px 50px rgba(0,0,0,.7)); position:relative; z-index:2; }
+.shirt-svg { width:100%; height:100%; }
+#shirt-body { transition:fill .4s cubic-bezier(.4,0,.2,1); }
+.design-canvas { position:absolute; top:96px; left:78px; width:164px; height:168px; overflow:hidden; cursor:crosshair; }
+.placed-item { position:absolute; cursor:grab; transform:translate(-50%,-50%); font-size:28px; line-height:1; touch-action:none; user-select:none; }
+.placed-item:hover { filter:brightness(1.15); }
+.placed-item.selected { outline:2px dashed var(--accent); outline-offset:3px; border-radius:4px; }
+.placed-text { position:absolute; cursor:grab; transform:translate(-50%,-50%); font-weight:700; text-align:center; white-space:nowrap; touch-action:none; user-select:none; max-width:155px; white-space:normal; line-height:1.15; font-family:'DM Sans',sans-serif; }
+.placed-text.selected { outline:2px dashed var(--accent); outline-offset:3px; border-radius:4px; }
+.preview-actions { display:flex; gap:.6rem; margin-top:2rem; position:relative; z-index:2; }
+.preview-actions button { background:var(--surface2); border:1px solid var(--border); color:var(--text2); padding:7px 16px; border-radius:8px; font-size:.78rem; font-family:'Space Mono',monospace; cursor:pointer; transition:all .2s; }
+.preview-actions button:hover { color:var(--accent); border-color:var(--accent); background:rgba(245,230,66,.04); }
+.delete-hint { font-family:'Space Mono',monospace; font-size:.62rem; color:var(--text3); margin-top:.8rem; position:relative; z-index:2; opacity:0; transition:opacity .3s; }
+.delete-hint.show { opacity:1; }
+
+.studio-controls { background:var(--bg); display:flex; flex-direction:column; overflow-y:auto; max-height:calc(100vh - 66px); }
+.controls-scroll { flex:1; padding:1.8rem; display:flex; flex-direction:column; gap:1.6rem; overflow-y:auto; }
+.ctrl-section { }
+.ctrl-label { font-family:'Space Mono',monospace; font-size:.63rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text3); margin-bottom:.7rem; }
+.style-pills { display:flex; gap:.5rem; }
+.style-pill { flex:1; padding:10px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); text-align:center; cursor:pointer; transition:all .2s; }
+.style-pill:hover { border-color:var(--border2); }
+.style-pill.active { background:rgba(245,230,66,.08); border-color:var(--accent); }
+.style-pill .sp-icon { font-size:1.3rem; display:block; margin-bottom:4px; }
+.style-pill .sp-name { font-size:.72rem; color:var(--text2); }
+.style-pill.active .sp-name { color:var(--accent); }
+.color-grid { display:flex; gap:7px; flex-wrap:wrap; }
+.cs { width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .18s; }
+.cs:hover { transform:scale(1.12); }
+.cs.active { border-color:var(--accent) !important; }
+.size-row { display:flex; gap:6px; flex-wrap:wrap; }
+.sp { padding:7px 16px; border:1px solid var(--border); border-radius:999px; font-size:.82rem; cursor:pointer; background:transparent; color:var(--text2); transition:all .18s; font-family:'DM Sans',sans-serif; }
+.sp:hover { border-color:var(--accent); color:var(--accent); }
+.sp.active { background:var(--accent); color:#111; border-color:var(--accent); font-weight:700; }
+.text-row { display:flex; gap:7px; }
+.text-row input { flex:1; padding:10px 13px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-family:'DM Sans',sans-serif; font-size:.9rem; outline:none; transition:border-color .2s; }
+.text-row input:focus { border-color:var(--accent); }
+.text-row input::placeholder { color:var(--text3); }
+.text-row button { padding:10px 16px; background:var(--accent); border:none; border-radius:var(--radius); color:#111; font-weight:700; font-size:.82rem; cursor:pointer; white-space:nowrap; font-family:'DM Sans',sans-serif; transition:opacity .2s; }
+.text-row button:hover { opacity:.85; }
+.font-colors { display:flex; gap:7px; flex-wrap:wrap; margin-top:8px; }
+.fc { width:24px; height:24px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .18s; }
+.fc:hover { transform:scale(1.12); }
+.fc.active { border-color:var(--accent) !important; }
+.slider-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.slider-row label { font-size:.78rem; color:var(--text2); min-width:35px; }
+.slider-row input[type=range] { flex:1; accent-color:var(--accent); cursor:pointer; }
+.slider-val { font-family:'Space Mono',monospace; font-size:.72rem; color:var(--accent); min-width:30px; text-align:right; }
+.sticker-grid { display:flex; flex-wrap:wrap; gap:6px; }
+.sticker-btn { width:42px; height:42px; border:1px solid var(--border); border-radius:10px; background:var(--surface2); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .18s; }
+.sticker-btn:hover { border-color:var(--accent); background:rgba(245,230,66,.07); transform:scale(1.1); }
+
+.price-bar { background:var(--surface); border-top:1px solid var(--border); padding:1.4rem 1.8rem; }
+.price-row { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1rem; }
+.price-main { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:var(--accent); line-height:1; }
+.price-detail { font-size:.72rem; color:var(--text3); margin-top:3px; }
+.cart-btn { width:100%; padding:13px; background:var(--accent); border:none; border-radius:var(--radius); color:#111; font-weight:700; font-size:.95rem; font-family:'Bebas Neue',sans-serif; letter-spacing:1.5px; cursor:pointer; transition:all .2s; }
+.cart-btn:hover { background:#fff176; transform:translateY(-2px); box-shadow:0 8px 24px rgba(245,230,66,.22); }
+
+@media(max-width:860px){ .studio-layout { grid-template-columns:1fr; } .studio-preview { min-height:420px; } .studio-controls { max-height:none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html" class="active">Design</a></li>
+    <li><a href="search.html">Search</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon">🔍</a>
+    <a href="wishlist.html" class="nav-icon">🤍</a>
+    <a href="cart.html" class="nav-icon cart-badge"><span>🛒</span><span class="badge-dot"></span></a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="studio-layout">
+  <!-- PREVIEW -->
+  <div class="studio-preview">
+    <div class="preview-label">Live Preview — Drag to reposition</div>
+    <div class="shirt-wrap" id="shirt-wrap">
+      <svg class="shirt-svg" viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg">
+        <path id="shirt-body" d="M65,52 L18,85 L4,148 L52,154 L52,318 L268,318 L268,154 L316,148 L302,85 L255,52 Q232,30 200,27 Q184,57 160,60 Q136,57 120,27 Q88,30 65,52 Z" fill="#e63946"/>
+        <path d="M120,27 Q136,57 160,60 Q184,57 200,27 Q188,20 178,19 Q165,40 160,42 Q155,40 142,19 Q132,20 120,27 Z" fill="rgba(0,0,0,0.18)"/>
+        <path d="M18,85 L4,148 L52,154 L52,105 Z" fill="rgba(0,0,0,0.1)"/>
+        <path d="M302,85 L316,148 L268,154 L268,105 Z" fill="rgba(0,0,0,0.1)"/>
+        <line x1="52" y1="310" x2="268" y2="310" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
+      </svg>
+      <div class="design-canvas" id="design-canvas"></div>
+    </div>
+    <div class="delete-hint" id="delete-hint">Select item → Press Delete key to remove</div>
+    <div class="preview-actions">
+      <button onclick="undoLast()">↩ Undo</button>
+      <button onclick="clearAll()">🗑 Clear</button>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="studio-controls">
+    <div class="controls-scroll">
+
+      <div class="ctrl-section">
+        <div class="ctrl-label">Apparel Style</div>
+        <div class="style-pills" id="style-pills">
+          <div class="style-pill active" data-style="tshirt" onclick="pickStyle(this)"><span class="sp-icon">👕</span><span class="sp-name">T-Shirt</span></div>
+          <div class="style-pill" data-style="hoodie" onclick="pickStyle(this)"><span class="sp-icon">🧥</span><span class="sp-name">Hoodie</span></div>
+          <div class="style-pill" data-style="polo" onclick="pickStyle(this)"><span class="sp-icon">👔</span><span class="sp-name">Polo</span></div>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label">Color</div>
+        <div class="color-grid" id="color-grid"></div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label">Size</div>
+        <div class="size-row" id="size-row"></div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label">Add Text</div>
+        <div class="text-row">
+          <input type="text" id="text-input" placeholder="Type your text…" maxlength="28"/>
+          <button onclick="addText()">Add</button>
+        </div>
+        <div class="slider-row">
+          <label>Size</label>
+          <input type="range" id="font-size" min="10" max="28" value="16" step="1" oninput="document.getElementById('fsize-val').textContent=this.value+'px'"/>
+          <span class="slider-val" id="fsize-val">16px</span>
+        </div>
+        <div class="font-colors" id="font-colors"></div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-label">Stickers & Emojis</div>
+        <div class="sticker-grid" id="sticker-grid"></div>
+      </div>
+
+    </div>
+
+    <div class="price-bar">
+      <div class="price-row">
+        <div>
+          <div style="font-size:.72rem;color:var(--text3);margin-bottom:2px">Total Price</div>
+          <div class="price-main" id="price-display">$19.99</div>
+          <div class="price-detail" id="price-detail">Base T-Shirt</div>
+        </div>
+        <div style="font-size:.72rem;color:var(--text3);text-align:right">Free shipping<br>over $50</div>
+      </div>
+      <button class="cart-btn" onclick="addToCart()">🛒 Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS=[
+  {hex:'#e63946',name:'Crimson',border:''},
+  {hex:'#1d3557',name:'Navy',border:''},
+  {hex:'#2d6a4f',name:'Forest',border:''},
+  {hex:'#0d1b2a',name:'Midnight',border:''},
+  {hex:'#f8f9fa',name:'White',border:'1px solid #555'},
+  {hex:'#e9c46a',name:'Sand',border:''},
+  {hex:'#457b9d',name:'Sky',border:''},
+  {hex:'#d4a07a',name:'Tan',border:''},
+  {hex:'#606c38',name:'Olive',border:''},
+  {hex:'#e8849a',name:'Blush',border:''},
+  {hex:'#3d405b',name:'Slate',border:''},
+  {hex:'#e76f51',name:'Coral',border:''},
+];
+const SIZES=['XS','S','M','L','XL','2XL'];
+const STICKERS=['🌟','🔥','💎','🌈','🦋','🎵','🍕','🏆','🌸','⚡','🎨','🦁','🍀','✨','🎯','💜','🌙','🤘','👑','🐉','🚀','🎪','🌺','🦊','⭐','🎸','💫','🌊','🎃','🔮'];
+const FONT_COLORS=['#ffffff','#f5e642','#ff5c3a','#1a1a1a','#3ecfcf','#3d9be9','#2ecc71','#ff79c6','#ffb347','#a29bfe'];
+const BASE_PRICE={tshirt:19.99,hoodie:34.99,polo:27.99};
+const TEXT_PRICE=3.00, STICKER_PRICE=2.00;
+
+let state={color:COLORS[0],size:'M',style:'tshirt',textColor:'#ffffff',fontSize:16,items:[],nextId:0};
+let selectedId=null, dragging=null, dragOff={x:0,y:0};
+
+// BUILD UI
+document.getElementById('color-grid').innerHTML=COLORS.map((c,i)=>`
+  <div class="cs${i===0?' active':''}" style="background:${c.hex};${c.border?'border:'+c.border:''}" title="${c.name}" onclick="pickColor(this,'${c.hex}')"></div>`).join('');
+
+document.getElementById('size-row').innerHTML=SIZES.map(s=>`
+  <button class="sp${s===state.size?' active':''}" onclick="pickSize(this,'${s}')">${s}</button>`).join('');
+
+document.getElementById('font-colors').innerHTML=FONT_COLORS.map((c,i)=>`
+  <div class="fc${i===0?' active':''}" style="background:${c};${c==='#1a1a1a'?'border:1px solid #555':''}" onclick="pickFontColor(this,'${c}')"></div>`).join('');
+
+document.getElementById('sticker-grid').innerHTML=STICKERS.map(e=>`
+  <button class="sticker-btn" onclick="placeSticker('${e}')">${e}</button>`).join('');
+
+function pickStyle(el){
+  document.querySelectorAll('.style-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); state.style=el.dataset.style; updatePrice();
+}
+function pickColor(el,hex){ document.querySelectorAll('.cs').forEach(d=>d.classList.remove('active')); el.classList.add('active'); state.color.hex=hex; document.getElementById('shirt-body').style.fill=hex; }
+function pickSize(el,s){ document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active')); el.classList.add('active'); state.size=s; }
+function pickFontColor(el,c){ document.querySelectorAll('.fc').forEach(f=>f.classList.remove('active')); el.classList.add('active'); state.textColor=c; }
+
+function placeSticker(emoji){ addItem('sticker',emoji); }
+
+function addText(){
+  const v=document.getElementById('text-input').value.trim();
+  if(!v) return;
+  state.fontSize=parseInt(document.getElementById('font-size').value);
+  addItem('text',v); document.getElementById('text-input').value='';
+}
+
+function addItem(type,content){
+  const id=state.nextId++;
+  const item={id,type,content,x:82,y:84,fontSize:state.fontSize,color:state.textColor};
+  state.items.push(item); renderItem(item); updatePrice(); selectItem(id);
+}
+
+function renderItem(item){
+  const el=document.createElement('div');
+  el.className=item.type==='sticker'?'placed-item':'placed-text';
+  el.dataset.id=item.id;
+  el.style.left=item.x+'px'; el.style.top=item.y+'px';
+  el.textContent=item.content;
+  if(item.type==='text'){ el.style.color=item.color; el.style.fontSize=item.fontSize+'px'; el.style.textShadow='0 1px 4px rgba(0,0,0,.3)'; }
+  el.addEventListener('pointerdown',e=>startDrag(e,item.id));
+  document.getElementById('design-canvas').appendChild(el);
+}
+
+function selectItem(id){
+  selectedId=id;
+  document.querySelectorAll('.placed-item,.placed-text').forEach(e=>e.classList.remove('selected'));
+  if(id!==null){ const el=document.querySelector(`[data-id="${id}"]`); if(el)el.classList.add('selected'); document.getElementById('delete-hint').classList.add('show'); }
+  else document.getElementById('delete-hint').classList.remove('show');
+}
+
+function startDrag(e,id){
+  e.preventDefault(); e.stopPropagation(); selectItem(id); dragging=id;
+  const el=document.querySelector(`[data-id="${id}"]`);
+  const rect=document.getElementById('design-canvas').getBoundingClientRect();
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const cy=e.touches?e.touches[0].clientY:e.clientY;
+  dragOff.x=cx-rect.left-parseFloat(el.style.left);
+  dragOff.y=cy-rect.top-parseFloat(el.style.top);
+  el.style.cursor='grabbing';
+}
+
+document.addEventListener('pointermove',e=>{
+  if(dragging===null)return;
+  const canvas=document.getElementById('design-canvas');
+  const rect=canvas.getBoundingClientRect();
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const cy=e.touches?e.touches[0].clientY:e.clientY;
+  let nx=Math.max(0,Math.min(canvas.offsetWidth,cx-rect.left-dragOff.x));
+  let ny=Math.max(0,Math.min(canvas.offsetHeight,cy-rect.top-dragOff.y));
+  const el=document.querySelector(`[data-id="${dragging}"]`);
+  if(el){el.style.left=nx+'px';el.style.top=ny+'px';}
+  const item=state.items.find(i=>i.id===dragging);
+  if(item){item.x=nx;item.y=ny;}
+});
+document.addEventListener('pointerup',()=>{
+  if(dragging!==null){const el=document.querySelector(`[data-id="${dragging}"]`);if(el)el.style.cursor='grab';dragging=null;}
+});
+document.getElementById('design-canvas').addEventListener('pointerdown',e=>{if(e.target===document.getElementById('design-canvas'))selectItem(null);});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Delete'||e.key==='Backspace')&&selectedId!==null&&document.activeElement!==document.getElementById('text-input'))removeItem(selectedId);
+});
+
+function removeItem(id){
+  state.items=state.items.filter(i=>i.id!==id);
+  const el=document.querySelector(`[data-id="${id}"]`);
+  if(el){el.style.transition='opacity .2s'; el.style.opacity='0'; setTimeout(()=>el.remove(),200);}
+  selectItem(null); updatePrice();
+}
+function undoLast(){ if(state.items.length)removeItem(state.items[state.items.length-1].id); }
+function clearAll(){ state.items.forEach(i=>{const el=document.querySelector(`[data-id="${i.id}"]`);if(el)el.remove();}); state.items=[]; selectItem(null); updatePrice(); showToast('Design cleared'); }
+
+function updatePrice(){
+  const base=BASE_PRICE[state.style];
+  const texts=state.items.filter(i=>i.type==='text').length;
+  const stickers=state.items.filter(i=>i.type==='sticker').length;
+  let total=base; const parts=['Base $'+base.toFixed(2)];
+  if(texts){total+=texts*TEXT_PRICE;parts.push('Text ×'+texts);}
+  if(stickers){total+=stickers*STICKER_PRICE;parts.push('Stickers ×'+stickers);}
+  document.getElementById('price-display').textContent='$'+total.toFixed(2);
+  document.getElementById('price-detail').textContent=parts.join(' · ');
+}
+
+function addToCart(){ showToast('🛒 Custom design added to cart!'); setTimeout(()=>window.location.href='cart.html',1200); }
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+document.getElementById('text-input').addEventListener('keydown',e=>{if(e.key==='Enter')addText();});
+</script>
+</body>
+</html>

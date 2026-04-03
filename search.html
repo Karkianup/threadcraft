@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Search — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.search-hero { padding: 4rem 0 2rem; text-align: center; }
+.search-hero h1 { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:2px; margin-bottom:1.5rem; }
+.search-box-wrap { position: relative; max-width: 640px; margin: 0 auto; }
+.search-box { width: 100%; padding: 18px 60px 18px 24px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 999px; color: var(--text); font-size: 1.05rem; font-family:'DM Sans',sans-serif; outline: none; transition: border-color .2s, box-shadow .2s; }
+.search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245,230,66,.08); }
+.search-box::placeholder { color: var(--text3); }
+.search-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: var(--accent); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer; transition: background .2s; }
+.search-btn:hover { background: #fff176; }
+
+.trending-tags { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; justify-content: center; margin-top: 1.2rem; }
+.trending-tags span { font-size: 0.8rem; color: var(--text3); }
+.tag-pill { padding: 5px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; color: var(--text2); cursor: pointer; transition: all .18s; text-decoration: none; }
+.tag-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+.search-meta { display: flex; align-items: center; justify-content: space-between; margin: 2rem 0 1.2rem; }
+.search-meta p { font-size: 0.9rem; color: var(--text2); }
+.search-meta strong { color: var(--text); }
+
+.no-results { text-align: center; padding: 5rem 1rem; }
+.no-results .icon { font-size: 4rem; margin-bottom: 1rem; opacity: .5; }
+.no-results h3 { font-family:'Bebas Neue',sans-serif; font-size: 1.8rem; letter-spacing:1px; margin-bottom: .5rem; }
+.no-results p { color: var(--text2); font-size: .9rem; }
+
+.recent-section { margin-top: 3rem; }
+.recent-section h3 { font-size: 0.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--text2); margin-bottom:1rem; }
+.recent-list { display: flex; flex-direction: column; gap: 6px; }
+.recent-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: border-color .18s; font-size: .9rem; }
+.recent-item:hover { border-color: var(--border2); }
+.recent-item span:first-child { color: var(--text2); }
+.recent-item .ri-x { color: var(--text3); font-size:.8rem; background:none;border:none;cursor:pointer; }
+.recent-item .ri-x:hover { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="search.html" class="active">Search</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon">🔍</a>
+    <a href="wishlist.html" class="nav-icon">🤍</a>
+    <a href="cart.html" class="nav-icon cart-badge"><span>🛒</span><span class="badge-dot"></span></a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="search-hero">
+    <div class="eyebrow">Find Your Style</div>
+    <h1>Search Products</h1>
+    <div class="search-box-wrap">
+      <input type="text" class="search-box" id="search-input" placeholder="Search for tees, hoodies, caps…" oninput="doSearch(this.value)" autofocus/>
+      <button class="search-btn" onclick="doSearch(document.getElementById('search-input').value)">🔍</button>
+    </div>
+    <div class="trending-tags">
+      <span>Trending:</span>
+      <a class="tag-pill" onclick="quickSearch('hoodie')">Hoodie</a>
+      <a class="tag-pill" onclick="quickSearch('graphic tee')">Graphic Tee</a>
+      <a class="tag-pill" onclick="quickSearch('custom')">Custom</a>
+      <a class="tag-pill" onclick="quickSearch('organic')">Organic</a>
+      <a class="tag-pill" onclick="quickSearch('polo')">Polo</a>
+      <a class="tag-pill" onclick="quickSearch('cap')">Cap</a>
+    </div>
+  </div>
+
+  <div id="results-section" style="display:none">
+    <div class="search-meta">
+      <p>Results for <strong id="query-label">""</strong> — <span id="results-count">0</span> products found</p>
+      <select style="padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;font-size:.85rem">
+        <option>Most Relevant</option><option>Price: Low to High</option><option>Price: High to Low</option><option>Newest</option>
+      </select>
+    </div>
+    <div class="grid-4" id="results-grid"></div>
+  </div>
+
+  <div id="no-results-section" style="display:none" class="no-results">
+    <div class="icon">🔍</div>
+    <h3>No Results Found</h3>
+    <p>Try different keywords or browse our categories below.</p>
+    <div style="margin-top:1.5rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+      <a href="shop.html" class="btn btn-primary btn-sm">Browse All</a>
+      <a href="designer.html" class="btn btn-outline btn-sm">Custom Design</a>
+    </div>
+  </div>
+
+  <div id="default-section">
+    <div class="recent-section">
+      <h3>Recent Searches</h3>
+      <div class="recent-list" id="recent-list">
+        <div class="recent-item" onclick="quickSearch('vintage tee')"><span>🕐 vintage tee</span><button class="ri-x">✕</button></div>
+        <div class="recent-item" onclick="quickSearch('black hoodie')"><span>🕐 black hoodie</span><button class="ri-x">✕</button></div>
+        <div class="recent-item" onclick="quickSearch('custom polo')"><span>🕐 custom polo</span><button class="ri-x">✕</button></div>
+      </div>
+    </div>
+
+    <div style="margin-top:3rem">
+      <h3 style="font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:1.2rem">Popular Products</h3>
+      <div class="grid-4" id="popular-grid"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand footer-col"><a href="index.html" class="logo">Thread<span>Craft</span></a><p>Premium custom apparel for individuals, teams, and brands.</p></div>
+      <div class="footer-col"><h4>Shop</h4><ul><li><a href="shop.html">All Products</a></li><li><a href="designer.html">Custom Design</a></li></ul></div>
+      <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Sign In</a></li><li><a href="cart.html">My Cart</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="contact.html">Contact Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 ThreadCraft.</p></div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const ALL = [
+  {id:1,name:'Classic Crew Tee',sub:'100% Organic Cotton',price:'$19.99',emoji:'👕',badge:'new',color:'#e63946',tags:'tee shirt classic organic cotton crew'},
+  {id:2,name:'Oversized Hoodie',sub:'Fleece Lined 320gsm',price:'$39.99',oldPrice:'$54.99',emoji:'🧥',badge:'sale',color:'#1d3557',tags:'hoodie oversized fleece warm'},
+  {id:3,name:'Graphic Street Tee',sub:'Limited Print Series',price:'$24.99',emoji:'🎨',badge:'hot',color:'#2d6a4f',tags:'graphic tee street print art design'},
+  {id:4,name:'Premium Polo',sub:'Pique Cotton Blend',price:'$34.99',emoji:'👔',badge:'',color:'#457b9d',tags:'polo premium smart cotton pique'},
+  {id:5,name:'Vintage Wash Tee',sub:'Garment Dyed Cotton',price:'$22.99',emoji:'🌊',badge:'new',color:'#606c38',tags:'vintage tee garment dyed retro'},
+  {id:6,name:'Zip-Up Hoodie',sub:'Heavyweight Fleece',price:'$49.99',emoji:'🧥',badge:'',color:'#0d1b2a',tags:'hoodie zip up heavyweight fleece'},
+  {id:7,name:'Retro Logo Tee',sub:'Ribbed Crewneck',price:'$21.99',emoji:'⭐',badge:'hot',color:'#3d405b',tags:'retro logo tee ribbed crew'},
+  {id:8,name:'Performance Tank',sub:'Moisture-Wicking',price:'$16.99',emoji:'🎽',badge:'',color:'#e9c46a',tags:'tank top performance wicking sport gym'},
+  {id:9,name:'Street Cap',sub:'6-Panel Structured',price:'$18.99',emoji:'🧢',badge:'new',color:'#e63946',tags:'cap hat street 6 panel structured'},
+  {id:10,name:'Embroidered Polo',sub:'Slim Fit Premium',price:'$42.99',emoji:'🌺',badge:'',color:'#2d6a4f',tags:'polo embroidered slim fit premium'},
+  {id:11,name:'Acid Wash Tee',sub:'Unisex Relaxed Fit',price:'$26.99',emoji:'🔥',badge:'hot',color:'#d4a07a',tags:'acid wash tee unisex relaxed'},
+  {id:12,name:'Custom Print Tee',sub:'Design Your Own',price:'$29.99',emoji:'🎯',badge:'',color:'#457b9d',tags:'custom print tee design your own'},
+];
+
+function doSearch(q) {
+  q = q.trim().toLowerCase();
+  const def = document.getElementById('default-section');
+  const res = document.getElementById('results-section');
+  const none = document.getElementById('no-results-section');
+  if (!q) { def.style.display=''; res.style.display='none'; none.style.display='none'; return; }
+  def.style.display='none';
+  const filtered = ALL.filter(p => p.name.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q) || p.tags.includes(q));
+  document.getElementById('query-label').textContent = '"' + q + '"';
+  document.getElementById('results-count').textContent = filtered.length;
+  if (filtered.length === 0) { res.style.display='none'; none.style.display=''; return; }
+  none.style.display='none'; res.style.display='';
+  document.getElementById('results-grid').innerHTML = filtered.map(p=>`
+    <a class="product-card" href="product.html?id=${p.id}">
+      <div class="pc-img" style="background:${p.color}22">${p.emoji}${p.badge?`<div class="pc-badge ${p.badge}">${p.badge}</div>`:''}</div>
+      <div class="pc-info"><div class="pc-name">${p.name}</div><div class="pc-sub">${p.sub}</div>
+      <div class="pc-footer"><div class="pc-price">${p.oldPrice?`<span class="pc-old">${p.oldPrice}</span>`:''} ${p.price}</div>
+      <button class="pc-btn" onclick="addCart(event,'${p.name}')">+</button></div></div></a>`).join('');
+}
+
+function quickSearch(q) {
+  document.getElementById('search-input').value = q;
+  doSearch(q);
+}
+
+function addCart(e, name) { e.preventDefault(); e.stopPropagation(); showToast('🛒 '+name+' added to cart!'); }
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+document.getElementById('popular-grid').innerHTML = ALL.slice(0,4).map(p=>`
+  <a class="product-card" href="product.html?id=${p.id}">
+    <div class="pc-img" style="background:${p.color}22">${p.emoji}${p.badge?`<div class="pc-badge ${p.badge}">${p.badge}</div>`:''}</div>
+    <div class="pc-info"><div class="pc-name">${p.name}</div><div class="pc-sub">${p.sub}</div>
+    <div class="pc-footer"><div class="pc-price">${p.price}</div><button class="pc-btn" onclick="addCart(event,'${p.name}')">+</button></div></div></a>`).join('');
+
+document.querySelectorAll('.ri-x').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation(); b.closest('.recent-item').remove();
+}));
+</script>
+</body>
+</html>

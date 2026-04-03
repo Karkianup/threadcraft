@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Product — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: 4rem 0; align-items: start; }
+.product-gallery { position: sticky; top: 86px; }
+.main-img { aspect-ratio: 1; background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 9rem; position: relative; overflow: hidden; margin-bottom: 1rem; }
+.main-img::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 60% 30%, rgba(245,230,66,.05), transparent 60%); }
+.thumb-row { display: flex; gap: .7rem; }
+.thumb { width: 70px; height: 70px; background: var(--surface2); border-radius: var(--radius); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; cursor: pointer; transition: border-color .2s; }
+.thumb:hover, .thumb.active { border-color: var(--accent); }
+
+.product-info {}
+.product-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.product-badge { font-size: 0.68rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; letter-spacing: .06em; text-transform: uppercase; }
+.pb-new { background: var(--accent); color: #111; }
+.pb-sale { background: var(--accent2); color: #fff; }
+.product-title { font-family: 'Bebas Neue', sans-serif; font-size: 2.6rem; letter-spacing: 1px; line-height: 1; margin-bottom: .5rem; }
+.product-rating { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+.product-rating .stars { color: var(--accent); font-size: .9rem; }
+.product-rating .rating-count { font-size: 0.82rem; color: var(--text2); }
+.product-price { display: flex; align-items: baseline; gap: 12px; margin-bottom: 1.5rem; }
+.price-main { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--accent); }
+.price-old { font-size: 1rem; color: var(--text3); text-decoration: line-through; }
+.price-save { font-size: 0.82rem; color: var(--accent2); font-weight: 600; background: rgba(255,92,58,.1); padding: 3px 10px; border-radius: 999px; }
+.product-desc { font-size: 0.94rem; color: var(--text2); line-height: 1.75; margin-bottom: 2rem; }
+
+.option-label { font-size: 0.78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin-bottom: .6rem; }
+.color-select { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.cs-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all .18s; }
+.cs-dot:hover, .cs-dot.active { border-color: var(--accent); transform: scale(1.1); }
+.size-select { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.ss-pill { padding: 9px 18px; border: 1px solid var(--border2); border-radius: 999px; font-size: 0.86rem; font-weight: 500; cursor: pointer; background: transparent; color: var(--text2); transition: all .18s; }
+.ss-pill:hover { border-color: var(--accent); color: var(--accent); }
+.ss-pill.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+.ss-pill.out { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+
+.qty-row { display: flex; align-items: center; gap: .5rem; margin-bottom: 1.8rem; }
+.qty-btn { width: 38px; height: 38px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1.2rem; cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center; }
+.qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+.qty-val { width: 48px; text-align: center; font-weight: 600; font-size: 1rem; }
+
+.action-row { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+.action-row .btn { flex: 1; justify-content: center; }
+.wishlist-btn { width: 50px; height: 50px; background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; transition: all .18s; flex-shrink: 0; }
+.wishlist-btn:hover { border-color: var(--accent2); background: rgba(255,92,58,.08); }
+
+.trust-row { display: flex; gap: 1.2rem; flex-wrap: wrap; padding: 1.2rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+.trust-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text2); }
+.trust-item span { font-size: 1.1rem; }
+
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+.tab { padding: 12px 20px; font-size: 0.88rem; font-weight: 500; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.spec-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.spec-table tr { border-bottom: 1px solid var(--border); }
+.spec-table td { padding: 10px 0; }
+.spec-table td:first-child { color: var(--text2); width: 40%; }
+
+.review-item { padding: 1.2rem 0; border-bottom: 1px solid var(--border); }
+.review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.reviewer-name { font-weight: 600; font-size: 0.9rem; }
+.review-date { font-size: 0.76rem; color: var(--text3); }
+.review-text { font-size: 0.88rem; color: var(--text2); line-height: 1.6; }
+
+@media(max-width:860px){ .product-layout { grid-template-columns: 1fr; gap: 2rem; } .product-gallery { position: static; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="search.html">Search</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon">🔍</a>
+    <a href="wishlist.html" class="nav-icon">🤍</a>
+    <a href="cart.html" class="nav-icon cart-badge"><span>🛒</span><span class="badge-dot"></span></a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-hero" style="padding:1.5rem 2.5rem">
+  <div class="page-hero-inner" style="max-width:1280px;margin:0 auto">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="shop.html">Shop</a> › Classic Crew Tee</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="product-layout">
+
+    <!-- GALLERY -->
+    <div class="product-gallery">
+      <div class="main-img" id="main-img" style="background:#e6394622">👕</div>
+      <div class="thumb-row">
+        <div class="thumb active" onclick="changeView(this,'👕','#e6394622')">👕</div>
+        <div class="thumb" onclick="changeView(this,'🎨','#2d6a4f22')">🎨</div>
+        <div class="thumb" onclick="changeView(this,'🌟','#45789d22')">🌟</div>
+        <div class="thumb" onclick="changeView(this,'📐','#60704022')">📐</div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="product-info">
+      <div class="product-badges">
+        <span class="product-badge pb-new">New Arrival</span>
+        <span class="product-badge" style="background:rgba(62,207,207,.15);color:var(--accent3)">Organic</span>
+      </div>
+      <div class="product-title">Classic Crew Tee</div>
+      <div class="product-rating">
+        <span class="stars">★★★★★</span>
+        <span class="rating-count">4.9 · 247 reviews</span>
+      </div>
+      <div class="product-price">
+        <span class="price-main">$19.99</span>
+        <span class="price-old">$27.99</span>
+        <span class="price-save">Save 29%</span>
+      </div>
+      <p class="product-desc">The everyday essential tee, perfected. Crafted from 180gsm 100% organic cotton, pre-shrunk and garment-washed for a lived-in feel right out of the bag. Ribbed crewneck, set-in sleeves, and a slightly relaxed fit that works for everyone.</p>
+
+      <div class="option-label">Color — <span style="color:var(--text)" id="color-name">Crimson</span></div>
+      <div class="color-select" id="color-row">
+        <div class="cs-dot active" style="background:#e63946" data-name="Crimson" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#1d3557" data-name="Navy" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#2d6a4f" data-name="Forest" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#f8f9fa;border:1px solid #555" data-name="White" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#0d1b2a" data-name="Midnight" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#e9c46a" data-name="Sand" onclick="pickColor(this)"></div>
+        <div class="cs-dot" style="background:#d4a07a" data-name="Tan" onclick="pickColor(this)"></div>
+      </div>
+
+      <div class="option-label">Size — <span style="color:var(--text)" id="size-name">M</span></div>
+      <div class="size-select">
+        <button class="ss-pill out" disabled>XS</button>
+        <button class="ss-pill" onclick="pickSize(this)">S</button>
+        <button class="ss-pill active" onclick="pickSize(this)">M</button>
+        <button class="ss-pill" onclick="pickSize(this)">L</button>
+        <button class="ss-pill" onclick="pickSize(this)">XL</button>
+        <button class="ss-pill" onclick="pickSize(this)">2XL</button>
+      </div>
+      <a href="#" style="font-size:.8rem;color:var(--accent);text-decoration:none;display:block;margin-top:-.8rem;margin-bottom:1.2rem">📏 Size Guide</a>
+
+      <div class="option-label">Quantity</div>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-val" id="qty-val">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+        <span style="font-size:.82rem;color:var(--text2);margin-left:.5rem">In stock · Ships in 3-5 days</span>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="addToCart()">🛒 Add to Cart</button>
+        <button class="btn btn-outline" onclick="buyNow()">Buy Now</button>
+        <button class="wishlist-btn" onclick="addWish()" id="wishlist-btn">🤍</button>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-item"><span>🚚</span> Free shipping $50+</div>
+        <div class="trust-item"><span>🔄</span> 30-day returns</div>
+        <div class="trust-item"><span>🌿</span> Eco packaging</div>
+        <div class="trust-item"><span>🔒</span> Secure checkout</div>
+      </div>
+
+      <!-- TABS -->
+      <div style="margin-top:2.5rem">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab(this,'desc')">Description</div>
+          <div class="tab" onclick="switchTab(this,'specs')">Specifications</div>
+          <div class="tab" onclick="switchTab(this,'reviews')">Reviews (247)</div>
+        </div>
+        <div class="tab-panel active" id="panel-desc">
+          <p style="color:var(--text2);font-size:.9rem;line-height:1.8">Our Classic Crew Tee is made from single-jersey 180gsm organic cotton. The fabric is breathable, durable and gets better with every wash. It's the shirt you'll reach for every day.<br><br>
+          The slightly relaxed fit is comfortable without being baggy. The set-in sleeves and ribbed crewneck give it a clean, structured look. Available in a wide range of colors, this tee is the perfect canvas for your custom designs.</p>
+          <ul style="margin-top:1rem;color:var(--text2);font-size:.88rem;line-height:2;padding-left:1.2rem">
+            <li>180gsm single-jersey organic cotton</li>
+            <li>Pre-shrunk &amp; garment-washed</li>
+            <li>Ribbed crewneck collar</li>
+            <li>Set-in sleeves with double-needle stitching</li>
+            <li>Unisex relaxed fit</li>
+          </ul>
+        </div>
+        <div class="tab-panel" id="panel-specs">
+          <table class="spec-table">
+            <tr><td>Material</td><td>100% Organic Cotton</td></tr>
+            <tr><td>Weight</td><td>180 gsm</td></tr>
+            <tr><td>Fit</td><td>Relaxed Unisex</td></tr>
+            <tr><td>Collar</td><td>Ribbed Crewneck</td></tr>
+            <tr><td>Wash Care</td><td>Machine wash cold, tumble dry low</td></tr>
+            <tr><td>Sizes Available</td><td>S, M, L, XL, 2XL</td></tr>
+            <tr><td>Origin</td><td>Made in Portugal</td></tr>
+            <tr><td>Certification</td><td>GOTS Certified Organic</td></tr>
+          </table>
+        </div>
+        <div class="tab-panel" id="panel-reviews">
+          <div class="review-item">
+            <div class="review-header"><div><span class="reviewer-name">Alex M.</span> <span class="stars" style="font-size:.8rem">★★★★★</span></div><span class="review-date">Dec 2024</span></div>
+            <p class="review-text">Best tee I've ever bought. The fabric is insanely soft and the fit is perfect. Already ordered 3 more in different colors.</p>
+          </div>
+          <div class="review-item">
+            <div class="review-header"><div><span class="reviewer-name">Jordan T.</span> <span class="stars" style="font-size:.8rem">★★★★☆</span></div><span class="review-date">Nov 2024</span></div>
+            <p class="review-text">Great quality shirt. The color is exactly as shown and hasn't faded after multiple washes. Slightly larger than expected but I like the relaxed fit.</p>
+          </div>
+          <div class="review-item">
+            <div class="review-header"><div><span class="reviewer-name">Sam K.</span> <span class="stars" style="font-size:.8rem">★★★★★</span></div><span class="review-date">Oct 2024</span></div>
+            <p class="review-text">Ordered custom print. The design came out crisp and clear. Super happy with the quality, will definitely order again!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED -->
+  <div style="padding-bottom:4rem">
+    <div style="margin-bottom:1.8rem"><div class="eyebrow">You May Also Like</div><h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px">Related Products</h2></div>
+    <div class="grid-4" id="related-grid"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand footer-col"><a href="index.html" class="logo">Thread<span>Craft</span></a><p>Premium custom apparel for individuals, teams, and brands.</p></div>
+      <div class="footer-col"><h4>Shop</h4><ul><li><a href="shop.html">All Products</a></li><li><a href="designer.html">Custom Design</a></li></ul></div>
+      <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Sign In</a></li><li><a href="cart.html">My Cart</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="contact.html">Contact Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 ThreadCraft.</p></div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+let qty = 1;
+let wishlisted = false;
+
+function changeView(thumb, emoji, bg) {
+  document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active'));
+  thumb.classList.add('active');
+  const mi = document.getElementById('main-img');
+  mi.textContent = emoji; mi.style.background = bg;
+}
+function pickColor(el) {
+  document.querySelectorAll('.cs-dot').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('color-name').textContent = el.dataset.name;
+}
+function pickSize(el) {
+  document.querySelectorAll('.ss-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('size-name').textContent = el.textContent;
+}
+function changeQty(d) {
+  qty = Math.max(1, Math.min(10, qty + d));
+  document.getElementById('qty-val').textContent = qty;
+}
+function addToCart() {
+  showToast('🛒 Added to cart — ' + qty + 'x Classic Crew Tee');
+}
+function buyNow() { window.location.href='cart.html'; }
+function addWish() {
+  wishlisted = !wishlisted;
+  document.getElementById('wishlist-btn').textContent = wishlisted ? '❤️' : '🤍';
+  showToast(wishlisted ? '❤️ Added to wishlist' : 'Removed from wishlist');
+}
+function switchTab(el, id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+const RELATED=[
+  {id:2,name:'Oversized Hoodie',sub:'Fleece Lined 320gsm',price:'$39.99',emoji:'🧥',badge:'sale',color:'#1d3557'},
+  {id:3,name:'Graphic Street Tee',sub:'Limited Print Series',price:'$24.99',emoji:'🎨',badge:'hot',color:'#2d6a4f'},
+  {id:4,name:'Premium Polo',sub:'Pique Cotton Blend',price:'$34.99',emoji:'👔',badge:'',color:'#457b9d'},
+  {id:5,name:'Vintage Wash Tee',sub:'Garment Dyed Cotton',price:'$22.99',emoji:'🌊',badge:'new',color:'#606c38'},
+];
+document.getElementById('related-grid').innerHTML = RELATED.map(p=>`
+  <a class="product-card" href="product.html?id=${p.id}">
+    <div class="pc-img" style="background:${p.color}22">${p.emoji}${p.badge?`<div class="pc-badge ${p.badge}">${p.badge}</div>`:''}</div>
+    <div class="pc-info"><div class="pc-name">${p.name}</div><div class="pc-sub">${p.sub}</div>
+    <div class="pc-footer"><div class="pc-price">${p.price}</div><button class="pc-btn" onclick="addToCart()">+</button></div></div>
+  </a>`).join('');
+</script>
+</body>
+</html>

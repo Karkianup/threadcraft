@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Checkout — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.checkout-wrap { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; padding: 2.5rem 0 5rem; align-items: start; }
+
+.checkout-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.8rem; margin-bottom: 1.2rem; }
+.box-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1px; margin-bottom: 1.4rem; display: flex; align-items: center; gap: 8px; }
+
+.form-stack { display: flex; flex-direction: column; gap: 1rem; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.cod-box { background: var(--surface2); border: 2px solid var(--accent); border-radius: var(--radius-lg); padding: 1.4rem 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
+.cod-icon { font-size: 2.2rem; flex-shrink: 0; }
+.cod-title { font-weight: 700; font-size: 1rem; margin-bottom: 3px; }
+.cod-desc { font-size: .82rem; color: var(--text2); line-height: 1.5; }
+.cod-badge { display: inline-block; background: rgba(245,230,66,.12); border: 1px solid var(--accent); color: var(--accent); font-size: .68rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; letter-spacing: .06em; margin-top: 5px; }
+
+.place-btn { width: 100%; padding: 15px; background: var(--accent); border: none; border-radius: var(--radius); color: #111; font-weight: 700; font-size: 1rem; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; cursor: pointer; transition: all .2s; margin-top: .5rem; }
+.place-btn:hover { background: #fff176; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,230,66,.22); }
+.place-btn:active { transform: scale(.98); }
+
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.6rem; position: sticky; top: 86px; }
+.sc-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 1px; margin-bottom: 1.2rem; }
+.sc-item { display: flex; align-items: center; gap: 10px; margin-bottom: .9rem; }
+.sc-img { width: 46px; height: 46px; background: var(--surface2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; position: relative; }
+.sc-qty { position: absolute; top: -5px; right: -5px; background: var(--text2); color: var(--bg); width: 16px; height: 16px; border-radius: 50%; font-size: .62rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.sc-name { font-size: .85rem; font-weight: 500; }
+.sc-sub { font-size: .72rem; color: var(--text2); }
+.sc-price { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--accent); white-space: nowrap; }
+.sc-divider { height: 1px; background: var(--border); margin: 1rem 0; }
+.sc-row { display: flex; justify-content: space-between; font-size: .86rem; margin-bottom: .55rem; }
+.sc-row .lbl { color: var(--text2); }
+.sc-row.total { font-weight: 700; font-size: .96rem; margin-top: .4rem; padding-top: .7rem; border-top: 1px solid var(--border); }
+.sc-row.total .val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--accent); }
+.trust-list { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.trust-item { font-size: .76rem; color: var(--text3); display: flex; align-items: center; gap: 7px; }
+
+.form-input.err { border-color: var(--accent2) !important; }
+.err-msg { font-size: .72rem; color: var(--accent2); margin-top: 3px; display: none; }
+.err-msg.show { display: block; }
+
+/* SUCCESS */
+.success-wrap { display: none; text-align: center; padding: 4rem 1rem 6rem; }
+.success-wrap.show { display: block; }
+.success-icon { font-size: 5rem; animation: pop .5s ease; margin-bottom: 1.2rem; }
+@keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.success-wrap h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; letter-spacing: 2px; }
+.success-wrap h1 em { color: var(--accent); font-style: normal; }
+.success-wrap p { color: var(--text2); font-size: .94rem; line-height: 1.75; max-width: 440px; margin: .8rem auto 1.8rem; }
+.order-no { display: inline-block; font-family: 'Space Mono', monospace; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: .8rem 2rem; font-size: 1.1rem; color: var(--accent); letter-spacing: .1em; margin-bottom: 1.5rem; }
+.cod-reminder { display: inline-flex; align-items: center; gap: 10px; background: rgba(245,230,66,.07); border: 1px solid rgba(245,230,66,.2); border-radius: var(--radius); padding: 1rem 1.5rem; font-size: .88rem; color: var(--text2); margin-bottom: 2rem; max-width: 440px; }
+.success-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+@media(max-width:860px){ .checkout-wrap { grid-template-columns: 1fr; } .summary-card { position: static; } }
+@media(max-width:520px){ .form-row-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="cart.html">Cart</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="cart.html" class="nav-icon">🛒</a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner" style="max-width:1280px;margin:0 auto;padding:0 2.5rem">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="cart.html">Cart</a> › Checkout</div>
+    <h1>Checkout</h1>
+  </div>
+</div>
+
+<div class="container" id="main-container">
+
+  <div class="checkout-wrap" id="checkout-form">
+    <div>
+
+      <!-- CONTACT -->
+      <div class="checkout-box">
+        <div class="box-title">👤 Contact Information</div>
+        <div class="form-stack">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" class="form-input" id="fullname" placeholder="Aarav Sharma"/>
+              <div class="err-msg" id="fullname-err">Please enter your full name</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" class="form-input" id="phone" placeholder="98XXXXXXXX" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"/>
+              <div class="err-msg" id="phone-err">Enter a valid 10-digit number</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address (optional)</label>
+            <input type="email" class="form-input" placeholder="you@example.com"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADDRESS -->
+      <div class="checkout-box">
+        <div class="box-title">📍 Delivery Address</div>
+        <div class="form-stack">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Province *</label>
+              <select class="form-input" id="province" onchange="updateDistricts()">
+                <option value="">Select Province</option>
+                <option>Koshi Province</option>
+                <option>Madhesh Province</option>
+                <option>Bagmati Province</option>
+                <option>Gandaki Province</option>
+                <option>Lumbini Province</option>
+                <option>Karnali Province</option>
+                <option>Sudurpashchim Province</option>
+              </select>
+              <div class="err-msg" id="province-err">Please select a province</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">District *</label>
+              <select class="form-input" id="district" onchange="updateCities()">
+                <option value="">Select District</option>
+              </select>
+              <div class="err-msg" id="district-err">Please select a district</div>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">City / Municipality *</label>
+              <select class="form-input" id="city">
+                <option value="">Select City</option>
+              </select>
+              <div class="err-msg" id="city-err">Please select a city</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ward No. *</label>
+              <select class="form-input" id="ward">
+                <option value="">Select Ward</option>
+                <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
+                <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
+                <option>Ward 7</option><option>Ward 8</option><option>Ward 9</option>
+                <option>Ward 10</option><option>Ward 11</option><option>Ward 12</option>
+                <option>Ward 13</option><option>Ward 14</option><option>Ward 15</option>
+                <option>Ward 16</option><option>Ward 17</option><option>Ward 18</option>
+                <option>Ward 19</option><option>Ward 20</option>
+              </select>
+              <div class="err-msg" id="ward-err">Please select a ward</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Street / Tole / Landmark *</label>
+            <input type="text" class="form-input" id="street" placeholder="e.g. Thamel Marg, near Civil Mall"/>
+            <div class="err-msg" id="street-err">Please enter your street or landmark</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Additional Landmark (optional)</label>
+            <input type="text" class="form-input" placeholder="e.g. opposite Bhatbhateni Supermarket"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT -->
+      <div class="checkout-box">
+        <div class="box-title">💵 Payment Method</div>
+        <div class="cod-box">
+          <div class="cod-icon">💵</div>
+          <div>
+            <div class="cod-title">Cash on Delivery (COD)</div>
+            <div class="cod-desc">Pay in cash when your order arrives. No advance payment required. Our delivery person will collect the amount at your door.</div>
+            <span class="cod-badge">✓ Only Available Option</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTE -->
+      <div class="checkout-box">
+        <div class="box-title">📝 Order Note <span style="font-size:.76rem;color:var(--text3);font-family:'DM Sans',sans-serif;font-weight:400;letter-spacing:0">(optional)</span></div>
+        <textarea class="form-input" rows="3" placeholder="Special instructions for your order or delivery person…" style="resize:vertical"></textarea>
+      </div>
+
+      <button class="place-btn" onclick="placeOrder()">💵 Place Order — Cash on Delivery</button>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="summary-card">
+        <div class="sc-title">Your Order</div>
+
+        <div class="sc-item">
+          <div class="sc-img" style="background:#e6394622">👕<div class="sc-qty">1</div></div>
+          <div style="flex:1"><div class="sc-name">Classic Crew Tee</div><div class="sc-sub">Crimson · M</div></div>
+          <div class="sc-price">$ 2,600</div>
+        </div>
+        <div class="sc-item">
+          <div class="sc-img" style="background:#1d355722">🧥<div class="sc-qty">1</div></div>
+          <div style="flex:1"><div class="sc-name">Oversized Hoodie</div><div class="sc-sub">Navy · L</div></div>
+          <div class="sc-price">$ 5,200</div>
+        </div>
+        <div class="sc-item">
+          <div class="sc-img" style="background:#2d6a4f22">🎨<div class="sc-qty">1</div></div>
+          <div style="flex:1"><div class="sc-name">Graphic Street Tee</div><div class="sc-sub">Forest · M</div></div>
+          <div class="sc-price">$ 3,250</div>
+        </div>
+
+        <div class="sc-divider"></div>
+        <div class="sc-row"><span class="lbl">Subtotal</span><span class="val">$ 11,050</span></div>
+        <div class="sc-row"><span class="lbl">Delivery Charge</span><span class="val" id="delivery-cost">$ 150</span></div>
+        <div class="sc-row total"><span class="lbl">Total (COD)</span><span class="val">$ 11,200</span></div>
+
+        <div class="trust-list">
+          <div class="trust-item">💵 Pay cash on delivery — no advance</div>
+          <div class="trust-item">🚚 Delivery within 3–5 business days</div>
+          <div class="trust-item">🔄 7-day easy returns</div>
+          <div class="trust-item">📞 Support: 98XXXXXXXX</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-wrap" id="success-screen">
+    <div class="success-icon">🎉</div>
+    <h1>ORDER <em>PLACED!</em></h1>
+    <p>धन्यवाद! Your order has been received. Our team will call you to confirm before dispatch. Delivery in 3–5 business days.</p>
+    <div class="order-no" id="order-num">TC-######</div>
+    <br>
+    <div class="cod-reminder">
+      💵 Please keep <strong style="color:var(--accent);margin:0 4px">$ 11,200</strong> ready in cash at the time of delivery.
+    </div>
+    <div class="success-btns">
+      <a href="shop.html" class="btn btn-primary">Continue Shopping</a>
+      <a href="index.html" class="btn btn-outline">Back to Home</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand footer-col"><a href="index.html" class="logo">Thread<span>Craft</span></a><p>Premium custom apparel for Nepal.</p></div>
+      <div class="footer-col"><h4>Shop</h4><ul><li><a href="shop.html">All Products</a></li><li><a href="designer.html">Custom Design</a></li></ul></div>
+      <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Sign In</a></li><li><a href="cart.html">My Cart</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="contact.html">Contact Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 ThreadCraft Nepal. All rights reserved.</p></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DISTRICTS = {
+  'Koshi Province': ['Bhojpur','Dhankuta','Ilam','Jhapa','Khotang','Morang','Okhaldhunga','Panchthar','Sankhuwasabha','Solukhumbu','Sunsari','Taplejung','Terhathum','Udayapur'],
+  'Madhesh Province': ['Bara','Dhanusha','Mahottari','Parsa','Rautahat','Saptari','Sarlahi','Siraha'],
+  'Bagmati Province': ['Bhaktapur','Chitwan','Dhading','Dolakha','Kavrepalanchok','Kathmandu','Lalitpur','Makwanpur','Nuwakot','Ramechhap','Rasuwa','Sindhuli','Sindhupalchok'],
+  'Gandaki Province': ['Baglung','Gorkha','Kaski','Lamjung','Manang','Mustang','Myagdi','Nawalpur','Parbat','Syangja','Tanahun'],
+  'Lumbini Province': ['Arghakhanchi','Banke','Bardiya','Dang','Gulmi','Kapilvastu','Nawalparasi (West)','Palpa','Pyuthan','Rolpa','Rupandehi','Rukum (East)'],
+  'Karnali Province': ['Dailekh','Dolpa','Humla','Jajarkot','Jumla','Kalikot','Mugu','Rukum (West)','Salyan','Surkhet'],
+  'Sudurpashchim Province': ['Achham','Baitadi','Bajhang','Bajura','Dadeldhura','Darchula','Doti','Kailali','Kanchanpur'],
+};
+
+const CITIES = {
+  'Kathmandu': ['Kathmandu Metropolitan City','Kirtipur Municipality','Tokha Municipality','Budhanilkantha Municipality','Gokarneshwar Municipality','Shankharapur Municipality','Nagarjun Municipality','Tarakeshwar Municipality','Kageshwari-Manohara Municipality','Chandragiri Municipality'],
+  'Lalitpur': ['Lalitpur Metropolitan City','Godawari Municipality','Mahalaxmi Municipality','Konjyosom Rural Municipality'],
+  'Bhaktapur': ['Bhaktapur Municipality','Madhyapur Thimi Municipality','Changunarayan Municipality','Suryabinayak Municipality'],
+  'Kaski': ['Pokhara Metropolitan City','Annapurna Rural Municipality','Machhapuchchhre Rural Municipality','Madi Rural Municipality','Rupa Rural Municipality'],
+  'Chitwan': ['Bharatpur Metropolitan City','Ratnanagar Municipality','Kalika Municipality','Rapti Municipality','Khairahani Municipality','Ichchhakamana Rural Municipality'],
+  'Jhapa': ['Mechinagar Municipality','Bhadrapur Municipality','Birtamod Municipality','Damak Municipality','Kankai Municipality','Arjundhara Municipality','Gauradaha Municipality','Buddhashanti Municipality'],
+  'Morang': ['Biratnagar Metropolitan City','Urlabari Municipality','Sundar Haraicha Municipality','Rangeli Municipality','Pathari Shanischare Municipality','Letang Municipality'],
+  'Sunsari': ['Dharan Sub-Metropolitan City','Itahari Sub-Metropolitan City','Inaruwa Municipality','Barahakshetra Municipality','Ramdhuni Municipality','Haripurwa Municipality'],
+  'Rupandehi': ['Butwal Sub-Metropolitan City','Siddharthanagar Municipality','Tilottama Municipality','Devdaha Municipality','Lumbini Sanskritik Municipality','Sainamaina Municipality'],
+  'Banke': ['Nepalgunj Sub-Metropolitan City','Kohalpur Municipality','Rapti Sonari Rural Municipality','Janaki Rural Municipality','Khajura Rural Municipality'],
+  'Bara': ['Kalaiya Sub-Metropolitan City','Jeetpur-Simara Sub-Metropolitan City','Kolhabi Municipality','Nijgadh Municipality','Simraungadh Municipality'],
+  'Dang': ['Tulsipur Sub-Metropolitan City','Ghorahi Sub-Metropolitan City','Lamahi Municipality','Shantinagar Municipality','Rajpur Municipality'],
+  'Kailali': ['Dhangadhi Sub-Metropolitan City','Tikapur Municipality','Ghodaghodi Municipality','Bhajani Municipality','Janaki Rural Municipality'],
+  'Kanchanpur': ['Bheemdatta Municipality','Belauri Municipality','Krishnapur Municipality','Shuklaphanta Municipality','Punarbas Municipality'],
+};
+
+function updateDistricts() {
+  const prov = document.getElementById('province').value;
+  const distSel = document.getElementById('district');
+  const citySel = document.getElementById('city');
+  distSel.innerHTML = '<option value="">Select District</option>';
+  citySel.innerHTML = '<option value="">Select City</option>';
+  if (!prov) return;
+  (DISTRICTS[prov] || []).forEach(d => distSel.innerHTML += `<option>${d}</option>`);
+}
+
+function updateCities() {
+  const dist = document.getElementById('district').value;
+  const citySel = document.getElementById('city');
+  citySel.innerHTML = '<option value="">Select City</option>';
+  if (!dist) return;
+  const list = CITIES[dist];
+  if (list) {
+    list.forEach(c => citySel.innerHTML += `<option>${c}</option>`);
+  } else {
+    citySel.innerHTML += `<option>${dist} Municipality</option><option>${dist} Rural Municipality</option>`;
+  }
+}
+
+function placeOrder() {
+  const checks = [
+    { id: 'fullname',  err: 'fullname-err',  ok: v => v.trim().length >= 2 },
+    { id: 'phone',     err: 'phone-err',     ok: v => /^\d{10}$/.test(v) },
+    { id: 'province',  err: 'province-err',  ok: v => !!v },
+    { id: 'district',  err: 'district-err',  ok: v => !!v },
+    { id: 'city',      err: 'city-err',      ok: v => !!v },
+    { id: 'ward',      err: 'ward-err',      ok: v => !!v },
+    { id: 'street',    err: 'street-err',    ok: v => v.trim().length >= 3 },
+  ];
+  let valid = true;
+  checks.forEach(f => {
+    const el = document.getElementById(f.id);
+    const errEl = document.getElementById(f.err);
+    if (!f.ok(el.value)) {
+      el.classList.add('err'); errEl.classList.add('show'); valid = false;
+    } else {
+      el.classList.remove('err'); errEl.classList.remove('show');
+    }
+  });
+  if (!valid) { showToast('⚠️ Please fill in all required fields'); return; }
+
+  const orderNum = 'TC-' + Math.floor(100000 + Math.random() * 900000);
+  document.getElementById('order-num').textContent = orderNum;
+  document.getElementById('checkout-form').style.display = 'none';
+  document.getElementById('success-screen').classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.querySelectorAll('.form-input').forEach(el => {
+  ['input','change'].forEach(ev => el.addEventListener(ev, () => {
+    el.classList.remove('err');
+    const err = document.getElementById(el.id + '-err');
+    if (err) err.classList.remove('show');
+  }));
+});
+</script>
+</body>
+</html>

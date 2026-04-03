@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shop — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.shop-layout { display: grid; grid-template-columns: 240px 1fr; gap: 2.5rem; padding: 3rem 0; }
+.sidebar { position: sticky; top: 86px; height: fit-content; }
+.filter-block { margin-bottom: 2rem; }
+.filter-block h3 { font-size: 0.78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text2); margin-bottom: .8rem; }
+.filter-list { display: flex; flex-direction: column; gap: 6px; }
+.filter-item { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--text2); cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: all .18s; }
+.filter-item:hover { background: var(--surface2); color: var(--text); }
+.filter-item input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+.filter-item.active { color: var(--accent); }
+.price-range { display: flex; flex-direction: column; gap: 8px; }
+.price-range input[type=range] { width: 100%; accent-color: var(--accent); }
+.price-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text2); }
+.color-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-dot { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all .18s; }
+.color-dot:hover, .color-dot.active { border-color: var(--accent); transform: scale(1.1); }
+
+.shop-main {}
+.shop-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.result-count { font-size: 0.88rem; color: var(--text2); }
+.sort-row { display: flex; align-items: center; gap: 10px; }
+.sort-row label { font-size: 0.82rem; color: var(--text2); }
+.sort-row select { padding: 8px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 0.85rem; font-family: 'DM Sans', sans-serif; outline: none; cursor: pointer; }
+.sort-row select:focus { border-color: var(--accent); }
+
+.active-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.af-chip { display: flex; align-items: center; gap: 6px; padding: 4px 12px; background: rgba(245,230,66,.1); border: 1px solid var(--accent); border-radius: 999px; font-size: 0.76rem; color: var(--accent); cursor: pointer; }
+.af-chip:hover { background: rgba(245,230,66,.18); }
+
+.pagination { display: flex; align-items: center; gap: 6px; margin-top: 3rem; justify-content: center; }
+.pg-btn { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); font-size: 0.88rem; cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; }
+.pg-btn:hover { border-color: var(--accent); color: var(--accent); }
+.pg-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+
+@media(max-width:860px){ .shop-layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html" class="active">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="search.html">Search</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon">🔍</a>
+    <a href="wishlist.html" class="nav-icon">🤍</a>
+    <a href="cart.html" class="nav-icon cart-badge"><span>🛒</span><span class="badge-dot"></span></a>
+    <a href="login.html" class="nav-cta">Sign In</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="page-hero-inner" style="max-width:1280px;margin:0 auto;padding:0 2.5rem">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Shop</div>
+    <h1>All Products</h1>
+    <p style="color:var(--text2);font-size:.9rem;margin-top:.4rem">Explore our full collection of premium custom apparel</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="shop-layout">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="sidebar">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+        <span style="font-weight:600;font-size:.94rem">Filters</span>
+        <button onclick="clearFilters()" style="background:none;border:none;color:var(--accent);font-size:.8rem;cursor:pointer">Clear all</button>
+      </div>
+
+      <div class="filter-block">
+        <h3>Category</h3>
+        <div class="filter-list">
+          <label class="filter-item"><input type="checkbox" onchange="applyFilter(this,'cat','T-Shirts')" checked> T-Shirts <span style="margin-left:auto;color:var(--text3);font-size:.76rem">148</span></label>
+          <label class="filter-item"><input type="checkbox" onchange="applyFilter(this,'cat','Hoodies')"> Hoodies <span style="margin-left:auto;color:var(--text3);font-size:.76rem">64</span></label>
+          <label class="filter-item"><input type="checkbox" onchange="applyFilter(this,'cat','Polos')"> Polos <span style="margin-left:auto;color:var(--text3);font-size:.76rem">52</span></label>
+          <label class="filter-item"><input type="checkbox" onchange="applyFilter(this,'cat','Tank Tops')"> Tank Tops <span style="margin-left:auto;color:var(--text3);font-size:.76rem">33</span></label>
+          <label class="filter-item"><input type="checkbox" onchange="applyFilter(this,'cat','Caps')"> Caps &amp; Hats <span style="margin-left:auto;color:var(--text3);font-size:.76rem">39</span></label>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h3>Price Range</h3>
+        <div class="price-range">
+          <input type="range" min="10" max="100" value="60" id="price-slider" oninput="document.getElementById('price-max').textContent='$'+this.value"/>
+          <div class="price-labels"><span>$10</span><span id="price-max">$60</span></div>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h3>Color</h3>
+        <div class="color-dots">
+          <div class="color-dot active" style="background:#e63946" title="Red" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#1d3557" title="Navy" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#2d6a4f" title="Forest" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#f8f9fa;border:1px solid #555" title="White" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#0d1b2a" title="Black" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#e9c46a" title="Yellow" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#457b9d" title="Blue" onclick="toggleColor(this)"></div>
+          <div class="color-dot" style="background:#606c38" title="Olive" onclick="toggleColor(this)"></div>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h3>Size</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip" onclick="toggleChip(this)">XS</span>
+          <span class="chip active" onclick="toggleChip(this)">S</span>
+          <span class="chip active" onclick="toggleChip(this)">M</span>
+          <span class="chip active" onclick="toggleChip(this)">L</span>
+          <span class="chip" onclick="toggleChip(this)">XL</span>
+          <span class="chip" onclick="toggleChip(this)">2XL</span>
+          <span class="chip" onclick="toggleChip(this)">3XL</span>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h3>Tags</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip active" onclick="toggleChip(this)">🔥 New</span>
+          <span class="chip" onclick="toggleChip(this)">Sale</span>
+          <span class="chip" onclick="toggleChip(this)">Custom</span>
+          <span class="chip" onclick="toggleChip(this)">Organic</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PRODUCT GRID -->
+    <main class="shop-main">
+      <div class="shop-toolbar">
+        <div class="result-count" id="result-count">Showing <strong>12</strong> of 148 products</div>
+        <div class="sort-row">
+          <label>Sort:</label>
+          <select onchange="sortProducts(this.value)">
+            <option value="featured">Featured</option>
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Best Rating</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="active-filters" id="active-filters">
+        <div class="af-chip">T-Shirts ✕</div>
+        <div class="af-chip">S, M, L ✕</div>
+        <div class="af-chip">New ✕</div>
+      </div>
+
+      <div class="grid-4" id="products-grid"></div>
+
+      <div class="pagination">
+        <button class="pg-btn">←</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">...</button>
+        <button class="pg-btn">12</button>
+        <button class="pg-btn">→</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand footer-col"><a href="index.html" class="logo">Thread<span>Craft</span></a><p>Premium custom apparel for individuals, teams, and brands.</p></div>
+      <div class="footer-col"><h4>Shop</h4><ul><li><a href="shop.html">All Products</a></li><li><a href="designer.html">Custom Design</a></li></ul></div>
+      <div class="footer-col"><h4>Account</h4><ul><li><a href="login.html">Sign In</a></li><li><a href="cart.html">My Cart</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="contact.html">Contact Us</a></li><li><a href="#">FAQ</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 ThreadCraft. All rights reserved.</p></div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const ALL_PRODUCTS = [
+  { id:1, name:'Classic Crew Tee', sub:'100% Organic Cotton', price:19.99, emoji:'👕', badge:'new', color:'#e63946' },
+  { id:2, name:'Oversized Hoodie', sub:'Fleece Lined 320gsm', price:39.99, oldPrice:54.99, emoji:'🧥', badge:'sale', color:'#1d3557' },
+  { id:3, name:'Graphic Street Tee', sub:'Limited Print Series', price:24.99, emoji:'🎨', badge:'hot', color:'#2d6a4f' },
+  { id:4, name:'Premium Polo', sub:'Pique Cotton Blend', price:34.99, emoji:'👔', badge:'', color:'#457b9d' },
+  { id:5, name:'Vintage Wash Tee', sub:'Garment Dyed Cotton', price:22.99, emoji:'🌊', badge:'new', color:'#606c38' },
+  { id:6, name:'Zip-Up Hoodie', sub:'Heavyweight Fleece', price:49.99, emoji:'🧥', badge:'', color:'#0d1b2a' },
+  { id:7, name:'Retro Logo Tee', sub:'Ribbed Crewneck', price:21.99, emoji:'⭐', badge:'hot', color:'#3d405b' },
+  { id:8, name:'Performance Tank', sub:'Moisture-Wicking', price:16.99, emoji:'🎽', badge:'', color:'#e9c46a' },
+  { id:9, name:'Street Cap', sub:'6-Panel Structured', price:18.99, emoji:'🧢', badge:'new', color:'#e63946' },
+  { id:10, name:'Embroidered Polo', sub:'Slim Fit Premium', price:42.99, emoji:'🌺', badge:'', color:'#2d6a4f' },
+  { id:11, name:'Acid Wash Tee', sub:'Unisex Relaxed Fit', price:26.99, emoji:'🔥', badge:'hot', color:'#d4a07a' },
+  { id:12, name:'Custom Print Tee', sub:'Design Your Own', price:29.99, emoji:'🎯', badge:'', color:'#457b9d' },
+];
+
+function renderProducts(list) {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = list.map(p => `
+    <a class="product-card" href="product.html?id=${p.id}">
+      <div class="pc-img" style="background:${p.color}22">${p.emoji}
+        ${p.badge ? `<div class="pc-badge ${p.badge}">${p.badge}</div>` : ''}
+      </div>
+      <div class="pc-info">
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-sub">${p.sub}</div>
+        <div class="pc-footer">
+          <div class="pc-price">${p.oldPrice?`<span class="pc-old">$${p.oldPrice.toFixed(2)}</span>`:''} $${p.price.toFixed(2)}</div>
+          <button class="pc-btn" onclick="addCart(event,'${p.name}')">+</button>
+        </div>
+      </div>
+    </a>`).join('');
+  document.getElementById('result-count').innerHTML = `Showing <strong>${list.length}</strong> of 148 products`;
+}
+
+function sortProducts(val) {
+  let list = [...ALL_PRODUCTS];
+  if (val === 'price-asc') list.sort((a,b)=>a.price-b.price);
+  else if (val === 'price-desc') list.sort((a,b)=>b.price-a.price);
+  else if (val === 'newest') list.sort((a,b)=>b.id-a.id);
+  renderProducts(list);
+}
+
+function toggleChip(el) { el.classList.toggle('active'); }
+function toggleColor(el) { el.classList.toggle('active'); }
+function applyFilter(el, type, val) { showToast(`Filter "${val}" ${el.checked?'applied':'removed'}`); }
+function clearFilters() { document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false); document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); document.querySelectorAll('.color-dot').forEach(c=>c.classList.remove('active')); showToast('Filters cleared'); }
+
+function addCart(e, name) {
+  e.preventDefault(); e.stopPropagation();
+  showToast('🛒 ' + name + ' added to cart!');
+}
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+document.querySelectorAll('.pg-btn').forEach(b => b.addEventListener('click', function() {
+  document.querySelectorAll('.pg-btn').forEach(x=>x.classList.remove('active'));
+  this.classList.add('active');
+}));
+
+renderProducts(ALL_PRODUCTS);
+</script>
+</body>
+</html>

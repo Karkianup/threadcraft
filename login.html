@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign In — ThreadCraft</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.auth-wrap { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 66px); }
+.auth-visual { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; position: relative; overflow: hidden; }
+.auth-visual::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle,#2e2e36 1px,transparent 1px); background-size:26px 26px; opacity:.5; }
+.auth-visual::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 50%, rgba(245,230,66,.06), transparent 70%); }
+.av-inner { position: relative; z-index: 2; text-align: center; }
+.av-logo { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; letter-spacing:3px; color:var(--accent); margin-bottom:2rem; }
+.av-logo span { color:var(--accent2); }
+.av-shirt { font-size:7rem; margin-bottom:2rem; display:block; animation:float 4s ease-in-out infinite; }
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.av-tagline { font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:2px; line-height:1.1; color:var(--text); }
+.av-tagline em { color:var(--accent); font-style:normal; display:block; }
+.av-sub { color:var(--text2); font-size:.9rem; margin-top:1rem; line-height:1.6; max-width:280px; }
+.av-perks { display:flex; flex-direction:column; gap:.6rem; margin-top:2rem; }
+.av-perk { display:flex; align-items:center; gap:.7rem; font-size:.86rem; color:var(--text2); }
+.av-perk span:first-child { font-size:1rem; }
+
+.auth-form-panel { display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+.auth-card { width: 100%; max-width: 400px; }
+.auth-tabs { display: flex; gap: 0; background: var(--surface2); border-radius: 999px; padding: 4px; margin-bottom: 2rem; }
+.auth-tab { flex: 1; text-align: center; padding: 9px; border-radius: 999px; font-size: .88rem; font-weight: 500; cursor: pointer; transition: all .2s; color: var(--text2); border: none; background: none; font-family: 'DM Sans',sans-serif; }
+.auth-tab.active { background: var(--accent); color: #111; font-weight: 700; }
+.auth-title { font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:1px; margin-bottom:.4rem; }
+.auth-subtitle { font-size:.86rem; color:var(--text2); margin-bottom:2rem; }
+.form-stack { display: flex; flex-direction: column; gap: 1rem; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.forgot-link { text-align:right; font-size:.8rem; }
+.forgot-link a { color:var(--accent); text-decoration:none; }
+.forgot-link a:hover { text-decoration:underline; }
+.or-divider { display:flex; align-items:center; gap:1rem; margin:1.4rem 0; }
+.or-divider::before,.or-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.or-divider span { font-size:.78rem; color:var(--text3); }
+.social-auth { display:flex; gap:.8rem; }
+.social-btn { flex:1; padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-size:.86rem; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+.social-btn:hover { border-color:var(--border2); background:var(--surface3); }
+.auth-footer { text-align:center; margin-top:1.4rem; font-size:.84rem; color:var(--text2); }
+.auth-footer a { color:var(--accent); text-decoration:none; }
+.terms { font-size:.75rem; color:var(--text3); text-align:center; margin-top:1rem; line-height:1.6; }
+.terms a { color:var(--text2); }
+.input-wrap { position:relative; }
+.input-icon { position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:1rem; color:var(--text3); }
+.input-icon:hover { color:var(--text2); }
+.strength-bar { height:3px; border-radius:999px; background:var(--border); margin-top:6px; overflow:hidden; }
+.strength-fill { height:100%; border-radius:999px; transition:width .3s,background .3s; width:0; }
+
+.panel { display:none; }
+.panel.active { display:block; }
+
+@media(max-width:780px){ .auth-wrap { grid-template-columns:1fr; } .auth-visual { display:none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">Thread<span>Craft</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="designer.html">Design</a></li>
+    <li><a href="search.html">Search</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="search.html" class="nav-icon">🔍</a>
+    <a href="cart.html" class="nav-icon">🛒</a>
+    <button class="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <!-- VISUAL -->
+  <div class="auth-visual">
+    <div class="av-inner">
+      <div class="av-logo">Thread<span>Craft</span></div>
+      <span class="av-shirt">👕</span>
+      <div class="av-tagline">WEAR YOUR<em>STORY</em></div>
+      <p class="av-sub">Join thousands of customers who design and wear their custom apparel every day.</p>
+      <div class="av-perks">
+        <div class="av-perk"><span>🎨</span> Access to custom design studio</div>
+        <div class="av-perk"><span>📦</span> Track your orders in real time</div>
+        <div class="av-perk"><span>💸</span> Exclusive member discounts</div>
+        <div class="av-perk"><span>❤️</span> Save your wishlist</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('login',this)">Sign In</button>
+        <button class="auth-tab" onclick="switchAuth('register',this)">Create Account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="panel active" id="panel-login">
+        <div class="auth-title">Welcome Back</div>
+        <p class="auth-subtitle">Sign in to your ThreadCraft account</p>
+        <div class="form-stack">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" placeholder="you@example.com" id="login-email"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input" placeholder="••••••••" id="login-pass"/>
+              <span class="input-icon" onclick="togglePass('login-pass',this)">👁️</span>
+            </div>
+          </div>
+          <div class="forgot-link"><a href="#">Forgot password?</a></div>
+          <label style="display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--text2);cursor:pointer">
+            <input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px"> Remember me for 30 days
+          </label>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;border-radius:var(--radius)" onclick="doLogin()">Sign In →</button>
+        </div>
+        <div class="or-divider"><span>or continue with</span></div>
+        <div class="social-auth">
+          <button class="social-btn" onclick="socialAuth('Google')">🌐 Google</button>
+          <button class="social-btn" onclick="socialAuth('Apple')">🍎 Apple</button>
+          <button class="social-btn" onclick="socialAuth('Facebook')">📘 Facebook</button>
+        </div>
+        <div class="auth-footer">Don't have an account? <a href="#" onclick="switchAuth('register',document.querySelectorAll('.auth-tab')[1])">Create one</a></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="panel" id="panel-register">
+        <div class="auth-title">Join the Crew</div>
+        <p class="auth-subtitle">Create your free account and start designing</p>
+        <div class="form-stack">
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" placeholder="Alex"/></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" placeholder="Morgan"/></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" placeholder="you@example.com"/></div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input" placeholder="Min 8 characters" id="reg-pass" oninput="checkStrength(this.value)"/>
+              <span class="input-icon" onclick="togglePass('reg-pass',this)">👁️</span>
+            </div>
+            <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+            <div id="strength-label" style="font-size:.72rem;color:var(--text3);margin-top:3px"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Confirm Password</label>
+            <div class="input-wrap"><input type="password" class="form-input" placeholder="••••••••"/><span class="input-icon">👁️</span></div>
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--text2);cursor:pointer;line-height:1.5">
+            <input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;margin-top:2px"> I agree to the <a href="#" style="color:var(--accent);text-decoration:none">Terms of Service</a> and <a href="#" style="color:var(--accent);text-decoration:none">Privacy Policy</a>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--text2);cursor:pointer">
+            <input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px" checked> Send me exclusive deals and design inspiration
+          </label>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;border-radius:var(--radius)" onclick="doRegister()">Create Account 🎉</button>
+        </div>
+        <div class="or-divider"><span>or sign up with</span></div>
+        <div class="social-auth">
+          <button class="social-btn" onclick="socialAuth('Google')">🌐 Google</button>
+          <button class="social-btn" onclick="socialAuth('Apple')">🍎 Apple</button>
+        </div>
+        <div class="auth-footer">Already have an account? <a href="#" onclick="switchAuth('login',document.querySelectorAll('.auth-tab')[0])">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function switchAuth(type, btn) {
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+type).classList.add('active');
+}
+
+function togglePass(id, icon) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  icon.textContent = el.type === 'password' ? '👁️' : '🙈';
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^a-zA-Z0-9]/.test(val)) score++;
+  const widths = ['0%','30%','55%','80%','100%'];
+  const colors = ['transparent','#e63946','#e9c46a','#3ecfcf','#27ae60'];
+  const labels = ['','Weak','Fair','Good','Strong 💪'];
+  fill.style.width = widths[score];
+  fill.style.background = colors[score];
+  label.textContent = labels[score];
+  label.style.color = colors[score];
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showToast('⚠️ Please fill in all fields'); return; }
+  if (!email.includes('@')) { showToast('⚠️ Enter a valid email'); return; }
+  showToast('✅ Signed in successfully! Redirecting…');
+  setTimeout(() => window.location.href='index.html', 1400);
+}
+
+function doRegister() {
+  showToast('🎉 Account created! Welcome to ThreadCraft!');
+  setTimeout(() => window.location.href='index.html', 1400);
+}
+
+function socialAuth(provider) {
+  showToast('🔗 Connecting to ' + provider + '…');
+  setTimeout(() => { showToast('✅ Signed in with ' + provider + '!'); }, 1200);
+}
+
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+</script>
+</body>
+</html>
